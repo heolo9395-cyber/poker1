@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIP德州扑克系统 | 职业级实时决策与数据引擎</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #08090c;
+      color: #f3f4f6;
+      line-height: 1.6;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.09), transparent 40%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* 鎏金文字（带纯色兜底，防止兼容性黑字） */
+    .gold { color: #e5c158; }
+
+    /* 按钮 */
+    .btn-gold {
+      display: inline-block;
+      padding: 13px 30px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #090a0d;
+      background: linear-gradient(135deg, #d4af37, #f9e29c, #c59b27);
+      box-shadow: 0 6px 24px rgba(212, 175, 55, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5); }
+    .btn-outline {
+      display: inline-block;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #e5c158;
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      background: rgba(229, 193, 88, 0.07);
+      transition: background 0.2s;
+    }
+    .btn-outline:hover { background: rgba(229, 193, 88, 0.16); }
+
+    /* 导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: rgba(8, 9, 12, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
+    .nav-links { display: flex; gap: 28px; font-size: 14px; color: #9ca3af; }
+    .nav-links a:hover { color: #e5c158; }
+
+    /* 首屏 */
+    .hero { text-align: center; padding: 80px 0 60px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e5c158;
+      background: rgba(229, 193, 88, 0.1);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      margin-bottom: 22px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+    .hero h1 { font-size: clamp(32px, 5vw, 54px); font-weight: 800; line-height: 1.2; margin-bottom: 20px; }
+    .hero p { max-width: 700px; margin: 0 auto 32px; color: #9ca3af; font-size: 16px; }
+    .hero-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 48px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 920px; margin: 0 auto; }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 18px 12px;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: #e5c158; margin-bottom: 4px; }
+    .stat-label { font-size: 13px; color: #9ca3af; }
+
+    /* 通用区块 */
+    section { padding: 68px 0; }
+    .sec-head { text-align: center; max-width: 660px; margin: 0 auto 42px; }
+    .sec-tag { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #10b981; display: block; margin-bottom: 8px; }
+    .sec-head h2 { font-size: clamp(24px, 3.5vw, 36px); font-weight: 800; margin-bottom: 10px; }
+    .sec-head p { color: #9ca3af; font-size: 15px; }
+
+    /* 五大平台 */
+    .platforms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .plat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(229, 193, 88, 0.22);
+      border-radius: 16px;
+      padding: 24px 14px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .plat-card:hover { transform: translateY(-4px); border-color: #e5c158; }
+    .plat-logo { height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .plat-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .plat-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* HUD 演示 */
+    .hud-box {
+      background: #10131a;
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+    }
+    .hud-tabs { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 4px; border-radius: 10px; }
+    .hud-tab {
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hud-tab.active { background: #e5c158; color: #090a0d; }
+    .hud-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; }
+
+    .table-felt {
+      background: radial-gradient(circle, #0e3b2e 0%, #061b15 100%);
+      border: 2px solid rgba(229, 193, 88, 0.35);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .table-meta { display: flex; justify-content: space-between; font-size: 13px; color: #d1d5db; margin-bottom: 18px; }
+    .card-label { font-size: 12px; color: #e5c158; margin-bottom: 8px; }
+    .cards-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .card {
+      width: 52px;
+      height: 74px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 19px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+    .card.red { color: #dc2626; }
+    .card.empty { background: rgba(255, 255, 255, 0.08); border: 1px dashed rgba(255, 255, 255, 0.25); color: #6b7280; box-shadow: none; }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .bar-bg { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #e5c158); transition: width 0.35s; }
+    .gto-box {
+      background: rgba(229, 193, 88, 0.1);
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    /* 为什么选择我们 */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .feat-card h3 { font-size: 18px; color: #e5c158; margin-bottom: 10px; }
+    .feat-card p { font-size: 14px; color: #9ca3af; }
+
+    /* VIP 购买区 */
+    .vip-box {
+      background: linear-gradient(135deg, #141720, #0b0d12);
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      border-radius: 24px;
+      padding: 42px 34px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .vip-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; font-size: 14px; }
+    .vip-cta {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(229, 193, 88, 0.25);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    /* 页脚 */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 32px 0;
+      margin-top: 30px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .footer-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 960px) {
+      .platforms { grid-template-columns: repeat(3, 1fr); }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .hud-grid, .vip-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .stats, .platforms { grid-template-columns: repeat(2, 1fr); }
+      .features, .vip-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span style="font-size:24px;color:#e5c158;">♠</span>
+        <span><span class="gold">VIP</span> 德州扑克系统</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#platforms">支持平台</a>
+        <a href="#demo">HUD 演示</a>
+        <a href="#why">核心优势</a>
+        <a href="#vip">开通会员</a>
+      </nav>
+      <a href="https://mxfra.dra768.top/vip/?nQJ6Z13N" target="_blank" rel="noopener noreferrer" class="btn-gold" style="padding:9px 20px;font-size:14px;">立即开通 VIP</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="badge"><span class="dot"></span> 旗舰级实时决策引擎 · 全面适配五大国际扑克平台</div>
+      <h1>用职业级数据与算法<br><span class="gold">重塑你的每一手牌局胜率</span></h1>
+      <p>VIP德州扑克系统专为追求长期稳定盈利的高阶玩家打造。融合毫秒级 GTO 实时策略计算、动态对手池剥削模型与多桌无缝同步架构，助你在高压牌桌中始终快人一步。</p>
+      <div class="hero-btns">
+        <a href="https://mxfra.dra768.top/vip/?nQJ6Z13N" target="_blank" rel="noopener noreferrer" class="btn-gold">立即购买 VIP 会员 &rarr;</a>
+        <a href="#demo" class="btn-outline">体验交互式 HUD 演示</a>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-num">&lt; 15ms</div><div class="stat-label">云端策略实时响应</div></div>
+        <div class="stat-card"><div class="stat-num">5 大平台</div><div class="stat-label">国际主流扑克室全覆盖</div></div>
+        <div class="stat-card"><div class="stat-num">99.9%</div><div class="stat-label">底层加密稳定运行</div></div>
+        <div class="stat-card"><div class="stat-num">24 / 7</div><div class="stat-label">VIP 专属技术护航</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platforms">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">SUPPORTED PLATFORMS</span>
+        <h2>全面兼容全球五大主流扑克平台</h2>
+        <p>独立内核适配各大平台客户端与多桌场景，自动识别盲注级别与牌局动态。</p>
+      </div>
+      <div class="platforms">
+        <div class="plat-card">
+          <div class="plat-logo">
+            <svg width="128" height="40" viewBox="0 0 128 40">
+              <rect x="2" y="4" width="32" height="32" rx="8" fill="#e5c158"/>
+              <text x="18" y="26" text-anchor="middle" fill="#090a0d" font-size="16" font-weight="900">N8</text>
+              <text x="42" y="26" fill="#ffffff" font-size="16" font-weight="800">Natural<tspan fill="#e5c158">8</tspan></text>
+            </svg>
+          </div>
+          <div class="plat-name">Natural8</div>
+          <div class="plat-status"><span class="dot"></span> 实时同步</div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-logo">
+            <svg width="128" height="40" viewBox="0 0 128 40">
+              <circle cx="18" cy="20" r="16" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.6"/>
+              <text x="18" y="25" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="900">GG</text>
+              <text x="42" y="26" fill="#ffffff" font-size="16" font-weight="800">GG<tspan fill="#ef4444">Poker</tspan></text>
+            </svg>
+          </div>
+          <div class="plat-name">GGPoker</div>
+          <div class="plat-status"><span class="dot"></span> 实时同步</div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-logo">
+            <svg width="132" height="40" viewBox="0 0 132 40">
+              <circle cx="18" cy="20" r="15" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="18" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="900">WPT</text>
+              <text x="40" y="20" fill="#ffffff" font-size="14" font-weight="800">WPT<tspan fill="#38bdf8">G</tspan></text>
+              <text x="40" y="33" fill="#9ca3af" font-size="10">WPT Global</text>
+            </svg>
+          </div>
+          <div class="plat-name">WPT Global (WPTG)</div>
+          <div class="plat-status"><span class="dot"></span> 实时同步</div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-logo">
+            <svg width="132" height="40" viewBox="0 0 132 40">
+              <polygon points="18,4 32,12 32,28 18,36 4,28 4,12" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="18" y="25" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="900">₿</text>
+              <text x="40" y="25" fill="#ffffff" font-size="15" font-weight="800">Coin<tspan fill="#f59e0b">Poker</tspan></text>
+            </svg>
+          </div>
+          <div class="plat-name">CoinPoker</div>
+          <div class="plat-status"><span class="dot"></span> 实时同步</div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-logo">
+            <svg width="132" height="40" viewBox="0 0 132 40">
+              <rect x="4" y="5" width="30" height="30" rx="8" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.5"/>
+              <text x="19" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="900">QQ</text>
+              <text x="42" y="20" fill="#ffffff" font-size="14" font-weight="800">QQ<tspan fill="#10b981">Poker</tspan></text>
+              <text x="42" y="33" fill="#9ca3af" font-size="10">QQPK 内核</text>
+            </svg>
+          </div>
+          <div class="plat-name">QQPoker (QQPK)</div>
+          <div class="plat-status"><span class="dot"></span> 实时同步</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">LIVE HUD DEMO</span>
+        <h2>交互式牌桌 HUD 实时决策演示</h2>
+        <p>点击切换牌局阶段，查看系统实时解算的胜率、期望收益与最优动作。</p>
+      </div>
+      <div class="hud-box">
+        <div class="hud-top">
+          <div>
+            <strong>VIP-HUD Pro v4.8</strong>
+            <div style="font-size:12px;color:#9ca3af;">模拟桌台：NL200 6-Max · 有效筹码 100 BB</div>
+          </div>
+          <div class="hud-tabs">
+            <button class="hud-tab active" onclick="setStage('preflop', this)">翻前</button>
+            <button class="hud-tab" onclick="setStage('flop', this)">翻牌圈</button>
+            <button class="hud-tab" onclick="setStage('river', this)">河牌圈</button>
+          </div>
+        </div>
+
+        <div class="hud-grid">
+          <div class="table-felt">
+            <div class="table-meta">
+              <span id="hud-pos">位置：BTN vs CO 开池</span>
+              <span id="hud-pot" class="gold" style="font-weight:700;">底池：4.0 BB</span>
+            </div>
+            <div class="card-label">你的底牌 (Hero)</div>
+            <div class="cards-row">
+              <div class="card">A<span>♠</span></div>
+              <div class="card">K<span>♠</span></div>
+            </div>
+            <div class="card-label">公共牌 (Board)</div>
+            <div class="cards-row" id="board-row">
+              <div class="card empty">?</div>
+              <div class="card empty">?</div>
+              <div class="card empty">?</div>
+              <div class="card empty">?</div>
+              <div class="card empty">?</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="metric">
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span style="color:#9ca3af;">实时综合胜率 (Equity)</span>
+                <strong id="hud-eq" class="gold" style="font-size:18px;">67.4%</strong>
+              </div>
+              <div class="bar-bg"><div id="hud-bar" class="bar-fill" style="width:67.4%;"></div></div>
+            </div>
+            <div class="metric" style="display:flex;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;color:#9ca3af;">预期收益 (EV)</div>
+                <div id="hud-ev" style="font-size:20px;font-weight:800;color:#10b981;">+3.85 BB</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px;color:#9ca3af;">对手池画像</div>
+                <div id="hud-vil" style="font-size:14px;font-weight:700;color:#e5c158;">松凶型 · 弃3Bet偏低</div>
+              </div>
+            </div>
+            <div class="gto-box">
+              <div style="font-size:12px;color:#e5c158;margin-bottom:4px;">GTO + 剥削最优建议</div>
+              <div id="hud-act" style="font-size:20px;font-weight:800;margin-bottom:6px;">3-Bet 加注至 9.0 BB (100%)</div>
+              <div id="hud-desc" style="font-size:13px;color:#d1d5db;">AKs 在庄位面对 CO 开池具有绝对范围与位置优势，高频 3-Bet 可最大化价值。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">WHY CHOOSE US</span>
+        <h2>为什么要使用 VIP 德州扑克系统？</h2>
+        <p>普通玩家靠情绪打牌，职业玩家靠数学期望与信息差稳定盈利。</p>
+      </div>
+      <div class="features">
+        <div class="feat-card"><h3>毫秒级 GTO 实时策略</h3><p>云端千万级博弈树预解库，在思考倒计时内精准给出最优下注尺度与频率。</p></div>
+        <div class="feat-card"><h3>独立底层隐蔽防检测</h3><p>分离式沙盒架构与动态特征混淆，不注入、不篡改客户端内存，保障账号安全。</p></div>
+        <div class="feat-card"><h3>五大平台多桌无缝联动</h3><p>原生适配 Natural8、GGPoker、WPTG、CoinPoker 与 QQPK，多桌流畅不卡顿。</p></div>
+        <div class="feat-card"><h3>动态对手池剥削模型</h3><p>自动分析对手 VPIP、PFR 与诈唬倾向，针对不同类型对手实时切换剥削路线。</p></div>
+        <div class="feat-card"><h3>云端自动复盘诊断</h3><p>大底池自动归档，一键定位 EV 损失点与翻后漏损，让每一场实战持续进阶。</p></div>
+        <div class="feat-card"><h3>1v1 尊享配置护航</h3><p>开通 VIP 即享专属技术顾问远程协助部署，平台升级第一时间免费热更新。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vip">
+    <div class="container">
+      <div class="vip-box">
+        <div>
+          <span class="sec-tag">VIP ACCESS</span>
+          <h2 style="font-size:32px;margin-bottom:12px;">立即解锁 <span class="gold">VIP 旗舰全功能权限</span></h2>
+          <p style="color:#9ca3af;font-size:15px;">一次开通，五大国际扑克平台通用，将顶级职业牌手的决策引擎装进你的桌面。</p>
+          <ul class="vip-list">
+            <li>✔ 五大主流扑克平台全解锁</li>
+            <li>✔ 无限次实时 GTO + 剥削解算</li>
+            <li>✔ 独立防检测内核自动更新</li>
+            <li>✔ 现金桌 / MTT / 极速桌全模式</li>
+            <li>✔ 高并发云端专属算力通道</li>
+            <li>✔ 7×24 小时一对一远程协助</li>
+          </ul>
+        </div>
+        <div class="vip-cta">
+          <div style="display:inline-block;background:#e5c158;color:#090a0d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:12px;">官方直通 · 自动授权</div>
+          <h3 class="gold" style="font-size:22px;margin-bottom:8px;">VIP 尊享会员通道</h3>
+          <p style="font-size:13px;color:#9ca3af;margin-bottom:22px;">支持自助选购套餐，开通后立即获取客户端与激活密钥。</p>
+          <a href="https://mxfra.dra768.top/vip/?nQJ6Z13N" target="_blank" rel="noopener noreferrer" class="btn-gold" style="width:100%;">前往官方通道购买会员</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-flex">
+      <div><strong class="gold">VIP德州扑克系统</strong> · 顶级扑克数据分析与实时策略引擎</div>
+      <a href="https://mxfra.dra768.top/vip/?nQJ6Z13N" target="_blank" rel="noopener noreferrer" class="gold" style="font-weight:700;">立即开通 VIP 会员 &rarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    var stages = {
+      preflop: {
+        pos: "位置：BTN vs CO 开池",
+        pot: "底池：4.0 BB",
+        board: [null, null, null, null, null],
+        eq: "67.4%", bar: "67.4%", ev: "+3.85 BB",
+        vil: "松凶型 · 弃3Bet偏低",
+        act: "3-Bet 加注至 9.0 BB (100%)",
+        desc: "AKs 在庄位面对 CO 开池具有绝对范围与位置优势，高频 3-Bet 可最大化价值。"
+      },
+      flop: {
+        pos: "位置：BTN (3-Bet 底池单挑)",
+        pot: "底池：19.5 BB",
+        board: [{r:"K",s:"♦",red:true},{r:"9",s:"♠",red:false},{r:"4",s:"♠",red:false},null,null],
+        eq: "88.2%", bar: "88
